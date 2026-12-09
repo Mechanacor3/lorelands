@@ -1,0 +1,86 @@
+{"id": "hyperbolic-geometry", "title": "Hyperbolic geometry", "text": "In hyperbolic geometry, many lines through a point can avoid a given line, and the angles of a triangle add up to less than 180 degrees."}
+{"id": "euclid-s-elements", "title": "Euclid's Elements", "text": "Euclid built plane geometry from a handful of axioms, proving theorems about points, lines, circles and triangles."}
+{"id": "spherical-geometry", "title": "Spherical geometry", "text": "On the surface of a sphere the shortest paths are great circles, and the angles of a triangle add up to more than 180 degrees."}
+{"id": "fractals", "title": "Fractals", "text": "A fractal is a geometric shape that shows similar structure at every scale, such as the Mandelbrot set or the Koch snowflake."}
+{"id": "tessellations", "title": "Tessellations", "text": "A tessellation covers a plane with repeated geometric tiles, leaving no gaps and no overlaps."}
+{"id": "penrose-tilings", "title": "Penrose tilings", "text": "Penrose tilings cover the plane with two tile shapes in a pattern that never repeats by translation."}
+{"id": "topology", "title": "Topology", "text": "Topology studies properties of shapes that survive stretching and bending, so a mug and a doughnut count as the same surface."}
+{"id": "platonic-solids", "title": "Platonic solids", "text": "There are exactly five convex regular polyhedra: the tetrahedron, cube, octahedron, dodecahedron and icosahedron."}
+{"id": "prime-numbers", "title": "Prime numbers", "text": "A prime number has exactly two divisors, one and itself, and Euclid proved that there are infinitely many primes."}
+{"id": "modular-arithmetic", "title": "Modular arithmetic", "text": "Modular arithmetic wraps whole numbers around after a fixed value, like the hours on a clock face."}
+{"id": "group-theory", "title": "Group theory", "text": "Group theory is the algebra of symmetry, describing how transformations combine and undo one another."}
+{"id": "calculus", "title": "Calculus", "text": "Calculus studies continuous change through derivatives, which measure rates, and integrals, which measure accumulation."}
+{"id": "probability-theory", "title": "Probability theory", "text": "Probability theory assigns numbers between zero and one to uncertain events and studies how random variables behave."}
+{"id": "graph-theory", "title": "Graph theory", "text": "Graph theory studies networks of vertices and edges and began with Euler's problem of the bridges of Königsberg."}
+{"id": "black-holes", "title": "Black holes", "text": "A black hole is a region where gravity is so strong that not even light can escape past the event horizon."}
+{"id": "neutron-stars", "title": "Neutron stars", "text": "A neutron star is the collapsed core of a massive star, packing more than the mass of the Sun into a city-sized ball."}
+{"id": "spiral-galaxies", "title": "Spiral galaxies", "text": "Spiral galaxies such as the Milky Way have a rotating disc of stars, gas and dust wound into bright arms."}
+{"id": "saturn-s-rings", "title": "Saturn's rings", "text": "The rings of Saturn are made mostly of water ice, in pieces ranging from grains to boulders, orbiting the planet."}
+{"id": "comets", "title": "Comets", "text": "Comets are icy bodies that grow glowing tails of gas and dust when their orbits bring them near the Sun."}
+{"id": "exoplanets", "title": "Exoplanets", "text": "Astronomers find planets around other stars by watching for tiny dips in starlight or wobbles in the star's motion."}
+{"id": "general-relativity", "title": "General relativity", "text": "Einstein's general relativity describes gravity as the curvature of spacetime caused by mass and energy."}
+{"id": "quantum-entanglement", "title": "Quantum entanglement", "text": "Entangled particles share a single quantum state, so measurements on them are correlated even across great distances."}
+{"id": "cosmic-microwave-background", "title": "Cosmic microwave background", "text": "The cosmic microwave background is faint radiation left over from the hot early universe after the Big Bang."}
+{"id": "telescopes", "title": "Telescopes", "text": "Telescopes gather light with lenses or mirrors, letting astronomers study faint and distant objects in the sky."}
+{"id": "thermodynamics", "title": "Thermodynamics", "text": "The second law of thermodynamics says that the entropy of an isolated physical system does not decrease."}
+{"id": "solar-eclipses", "title": "Solar eclipses", "text": "A total solar eclipse happens when the Moon passes between the Earth and the Sun and covers the Sun's disc."}
+{"id": "photosynthesis", "title": "Photosynthesis", "text": "Plants, algae and some bacteria use photosynthesis to turn sunlight, water and carbon dioxide into sugar and oxygen."}
+{"id": "mycorrhizal-fungi", "title": "Mycorrhizal fungi", "text": "Mycorrhizal fungi live in partnership with plant roots, trading soil nutrients and water for sugars."}
+{"id": "honeybees", "title": "Honeybees", "text": "Honeybees live in large colonies and perform a waggle dance to tell nestmates where flowers can be found."}
+{"id": "coral-reefs", "title": "Coral reefs", "text": "Coral reefs are built by colonies of tiny animals that host algae and shelter a quarter of marine species."}
+{"id": "old-growth-forests", "title": "Old-growth forests", "text": "Old-growth forests hold trees of many ages, fallen logs and deep soils that support rich communities of wildlife."}
+{"id": "bird-migration", "title": "Bird migration", "text": "Many birds migrate thousands of kilometres each year between breeding grounds and warmer wintering habitats."}
+{"id": "octopuses", "title": "Octopuses", "text": "Octopuses are soft-bodied marine animals with eight arms, three hearts and a striking ability to change colour."}
+{"id": "wolves", "title": "Wolves", "text": "Wolves live in family packs, hunt large hoofed animals and can shape the ecosystems they inhabit."}
+{"id": "mosses", "title": "Mosses", "text": "Mosses are small plants without true roots or flowers that thrive in damp shade and reproduce by spores."}
+{"id": "natural-selection", "title": "Natural selection", "text": "Natural selection favours inherited traits that help organisms survive and reproduce, driving the evolution of species."}
+{"id": "dna", "title": "DNA", "text": "DNA is a double-helix molecule that stores the genetic instructions living cells use to grow and function."}
+{"id": "wetlands", "title": "Wetlands", "text": "Wetlands filter water, store floods and provide habitat for frogs, wading birds and aquatic plants."}
+{"id": "ancient-rome", "title": "Ancient Rome", "text": "Rome grew from a city on the Tiber into an empire around the Mediterranean, bound together by roads, law and legions."}
+{"id": "egyptian-pyramids", "title": "Egyptian pyramids", "text": "The pyramids of Giza were built as tombs for Old Kingdom pharaohs of ancient Egypt more than 4,500 years ago."}
+{"id": "silk-road", "title": "Silk Road", "text": "The Silk Road was a web of trade routes that carried silk, spices, religions and ideas between China and the Mediterranean."}
+{"id": "black-death", "title": "Black Death", "text": "The Black Death swept across Europe in the fourteenth century, killing a large share of the population."}
+{"id": "viking-voyages", "title": "Viking voyages", "text": "Norse seafarers raided, traded and settled across the North Atlantic, reaching Iceland, Greenland and North America."}
+{"id": "french-revolution", "title": "French Revolution", "text": "The French Revolution began in 1789, toppled the monarchy and abolished feudal privileges."}
+{"id": "inca-empire", "title": "Inca Empire", "text": "The Inca ruled a vast Andean empire linked by mountain roads and administered with knotted cords called quipu."}
+{"id": "medieval-castles", "title": "Medieval castles", "text": "Medieval castles served as fortified homes for lords, with walls, towers and gatehouses built to resist a siege."}
+{"id": "mongol-empire", "title": "Mongol Empire", "text": "Genghis Khan united the Mongol tribes in 1206 and founded what became the largest contiguous land empire in history."}
+{"id": "library-of-alexandria", "title": "Library of Alexandria", "text": "The Library of Alexandria in Egypt was among the greatest centres of scholarship in the ancient world."}
+{"id": "magna-carta", "title": "Magna Carta", "text": "King John of England sealed Magna Carta in 1215, accepting that the crown itself was subject to law."}
+{"id": "bronze-age-collapse", "title": "Bronze Age collapse", "text": "Around 1200 BCE several palace kingdoms of the eastern Mediterranean fell within a few generations."}
+{"id": "impressionism", "title": "Impressionism", "text": "Impressionist painters such as Monet used loose brushwork and bright colour to capture passing effects of light."}
+{"id": "renaissance-painting", "title": "Renaissance painting", "text": "Renaissance painters in Italy used linear perspective, anatomy and light to create convincing scenes."}
+{"id": "cubism", "title": "Cubism", "text": "Picasso and Braque broke objects into geometric planes and showed several viewpoints at once in Cubist paintings."}
+{"id": "japanese-woodblock-prints", "title": "Japanese woodblock prints", "text": "Ukiyo-e woodblock prints by artists such as Hokusai showed landscapes, actors and scenes of city life."}
+{"id": "stained-glass", "title": "Stained glass", "text": "Stained glass windows join pieces of coloured glass with lead strips to make pictures that glow with daylight."}
+{"id": "baroque-music", "title": "Baroque music", "text": "Baroque composers such as Bach and Vivaldi wrote music with ornate melodies, counterpoint and a steady bass line."}
+{"id": "jazz-improvisation", "title": "Jazz improvisation", "text": "Jazz musicians improvise new melodies over a song's chords, answering one another with swing and syncopation."}
+{"id": "symphony-orchestra", "title": "Symphony orchestra", "text": "A symphony orchestra combines strings, woodwinds, brass and percussion under the direction of a conductor."}
+{"id": "ballet", "title": "Ballet", "text": "Ballet is a formal style of dance with codified positions, pointed feet and stories told through movement and music."}
+{"id": "opera", "title": "Opera", "text": "Opera tells a dramatic story through singing, orchestral music, costume and stage design."}
+{"id": "haiku", "title": "Haiku", "text": "Haiku is a short Japanese form of poetry that often sets a seasonal image beside a moment of surprise."}
+{"id": "shakespeare-s-tragedies", "title": "Shakespeare's tragedies", "text": "Shakespeare's tragedies, including Hamlet and Macbeth, follow flawed characters toward ruin in vivid dramatic verse."}
+{"id": "steam-engines", "title": "Steam engines", "text": "Steam engines turn the pressure of hot steam into motion and powered the mills, mines and railways of the industrial age."}
+{"id": "printing-press", "title": "Printing press", "text": "Gutenberg's printing press used movable metal type to make books faster and cheaper across fifteenth-century Europe."}
+{"id": "transistors", "title": "Transistors", "text": "Transistors are tiny semiconductor switches and amplifiers, and billions of them fit on one computer chip."}
+{"id": "operating-systems", "title": "Operating systems", "text": "An operating system manages a computer's memory, files and devices so that many programs can run at once."}
+{"id": "neural-networks", "title": "Neural networks", "text": "Neural networks are computer models with layers of adjustable weights that learn patterns from training data."}
+{"id": "public-key-cryptography", "title": "Public-key cryptography", "text": "Public-key cryptography lets computers exchange secret messages using one published key and one private key."}
+{"id": "the-internet", "title": "The internet", "text": "The internet links computer networks around the world by splitting data into packets and routing them between machines."}
+{"id": "compilers", "title": "Compilers", "text": "A compiler translates source code written in a programming language into instructions a computer can execute."}
+{"id": "industrial-robots", "title": "Industrial robots", "text": "Industrial robots use motors, sensors and control software to weld, paint and assemble products in factories."}
+{"id": "wind-turbines", "title": "Wind turbines", "text": "Wind turbines use rotating blades and a generator to turn the motion of air into electrical power."}
+{"id": "suspension-bridges", "title": "Suspension bridges", "text": "Suspension bridges hang the roadway from cables slung between towers, letting engineers span great distances."}
+{"id": "jet-engines", "title": "Jet engines", "text": "Jet engines compress air, burn fuel in it and push the hot exhaust backwards to drive an aircraft forward."}
+{"id": "sourdough-bread", "title": "Sourdough bread", "text": "Sourdough bread rises with a starter of wild yeast and bacteria, which also gives the loaf its tangy flavour."}
+{"id": "cheesemaking", "title": "Cheesemaking", "text": "Cheesemakers curdle milk, drain the whey and age the curds, with microbes shaping the flavour and texture."}
+{"id": "chocolate", "title": "Chocolate", "text": "Chocolate is made from cacao beans that are fermented, dried, roasted and ground into a smooth paste."}
+{"id": "tea", "title": "Tea", "text": "Green, oolong and black teas come from the same plant and differ in how far the leaves are oxidised before drying."}
+{"id": "fermented-vegetables", "title": "Fermented vegetables", "text": "Salt and bacteria turn cabbage into kimchi and sauerkraut, preserving the vegetables and making them sour."}
+{"id": "pasta", "title": "Pasta", "text": "Pasta is made from a dough of wheat flour with water or eggs, shaped, boiled and served with sauce."}
+{"id": "spices", "title": "Spices", "text": "Cooks use dried seeds, bark and roots such as cumin, cinnamon and turmeric to season food and build flavour."}
+{"id": "soup-stock", "title": "Soup stock", "text": "Cooks simmer bones, vegetables and herbs slowly in water to make a savoury stock for soups and sauces."}
+{"id": "golden-ratio-in-art", "title": "Golden ratio in art", "text": "Artists and architects have been drawn to the golden ratio, a proportion from geometry found in the regular pentagon."}
+{"id": "islamic-geometric-patterns", "title": "Islamic geometric patterns", "text": "Islamic artisans decorated mosques and palaces with interlaced stars and polygons drawn with compass and straightedge."}
+{"id": "antikythera-mechanism", "title": "Antikythera mechanism", "text": "The Antikythera mechanism is an ancient Greek geared device that predicted eclipses and the positions of the Sun and Moon."}
+{"id": "roman-aqueducts", "title": "Roman aqueducts", "text": "Roman engineers built aqueducts that used a gentle slope to carry fresh water over long distances into cities."}

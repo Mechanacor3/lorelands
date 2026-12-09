@@ -1,0 +1,119 @@
+import json
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from lorelands import corpus, geography, maps, topics
+from lorelands import paint as painter
+from lorelands.survey import survey
+
+
+def clusters(count=4, each=12, seed=0):
+    rng = np.random.default_rng(seed)
+    middles = np.repeat(np.eye(count, 16), each, axis=0)
+    vectors = middles + rng.normal(0, 0.05, (count * each, 16))
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True), np.repeat(np.arange(count), each)
+
+
+def write_corpus(path, docs):
+    path.write_text("\n".join(json.dumps(doc) for doc in docs))
+    return path
+
+
+def test_example_corpus_is_valid():
+    assert len(corpus.load("examples/little-library.jsonl")) == 86
+
+
+def test_corpus_rejects_duplicates_and_gaps(tmp_path):
+    docs = [{"id": str(i), "title": "t", "text": "x"} for i in range(12)]
+    with pytest.raises(ValueError, match="duplicate id"):
+        corpus.load(write_corpus(tmp_path / "a", [*docs, docs[0]]))
+    with pytest.raises(ValueError, match="missing 'text'"):
+        corpus.load(write_corpus(tmp_path / "b", [*docs, {"id": "z", "title": "t"}]))
+
+
+def test_world_keeps_proportions_and_sea_margin():
+    xy = geography.fit_to_world(np.array([[0.0, 0.0], [10.0, 0.0], [10.0, 5.0]]))
+    width, height = np.ptp(xy, axis=0)
+    assert width == pytest.approx(2 * height)
+    assert xy.min() >= geography.MARGIN - 1e-9 and xy.max() <= 1 - geography.MARGIN + 1e-9
+
+
+def test_land_rises_where_documents_are():
+    xy = np.array([[0.75, 0.25]] * 20)  # north-east
+    height = geography.elevation(xy, seed=1, grid=256)
+    assert height[64, 192] > 0
+    assert height[192, 64] < 0
+    assert np.isfinite(height).all()
+    assert np.array_equal(height, geography.elevation(xy, seed=1, grid=256))
+
+
+def test_spread_out_documents_fill_the_land_share():
+    xy = np.random.default_rng(0).uniform(0.16, 0.84, (200, 2))
+    assert (geography.elevation(xy, seed=1, grid=256) > 0).mean() == pytest.approx(geography.LAND, abs=0.01)
+
+
+def test_every_place_is_inside_one_region():
+    vectors, truth = clusters()
+    region, place = topics.group(vectors, regions=4, places=9)
+    for p in np.unique(place):
+        assert len(set(region[place == p])) == 1
+    for t in np.unique(truth):
+        assert len(set(region[truth == t])) == 1
+
+
+def test_region_weights_sum_to_one_everywhere():
+    xy = np.random.default_rng(0).uniform(0.2, 0.8, (30, 2))
+    weights = topics.region_weights(xy, np.arange(30) % 3, grid=128)
+    assert np.allclose(weights.sum(0), 1)
+
+
+def test_looks_are_matched_by_subject_and_used_once():
+    assert topics.choose_looks(np.eye(5)[[3, 0, 4]], np.eye(5)) == [3, 0, 4]
+
+
+def test_tiles_run_east_and_south():
+    assert maps.bounds(0, 0, 0) == (0, 0, 1, 1)
+    assert maps.bounds(1, 1, 0) == (0.5, 0, 1, 0.5)  # north-east
+    with pytest.raises(ValueError):
+        maps.bounds(1, 2, 0)
+
+
+def test_child_gets_its_own_quarter_of_the_parent():
+    colours = {(0, 0): (255, 0, 0), (1, 0): (0, 255, 0), (0, 1): (0, 0, 255), (1, 1): (255, 255, 0)}
+    parent = Image.new("RGB", (512, 512))
+    for (x, y), colour in colours.items():
+        parent.paste(colour, (256 * x, 256 * y, 256 * x + 256, 256 * y + 256))
+    for (x, y), colour in colours.items():
+        quarter = maps.parent_quadrant(parent, x + 4, y + 6)  # only odd or even matters
+        assert quarter.size == (512, 512)
+        assert quarter.getpixel((20, 20)) == quarter.getpixel((491, 491)) == colour
+
+
+def test_painter_reuses_a_finished_tile_and_repaints_a_changed_one(tmp_path, monkeypatch):
+    fake = tmp_path / "imagegen"
+    fake.write_text(
+        "#!/usr/bin/env python3\nimport shutil, sys\n"
+        f"open({str(tmp_path / 'calls')!r}, 'a').write('x')\n"
+        f"shutil.copy({str(tmp_path / 'blank.png')!r}, sys.argv[sys.argv.index('--out') + 1])\n"
+    )
+    fake.chmod(0o755)
+    Image.new("RGB", (512, 512)).save(tmp_path / "blank.png")
+    monkeypatch.setattr(painter, "COMMAND", str(fake))
+    for prompt in ("a hill", "a hill", "a lake"):
+        painter.paint(tmp_path / "tile.png", prompt)
+    assert (tmp_path / "calls").read_text() == "xx"
+
+
+def test_painter_reports_failure_and_leaves_no_tile(tmp_path, monkeypatch):
+    monkeypatch.setattr(painter, "COMMAND", "false")
+    with pytest.raises(RuntimeError, match="failed"):
+        painter.paint(tmp_path / "tile.png", "a hill")
+    assert not (tmp_path / "tile.png").exists()
+
+
+def test_survey_never_overwrites_a_world(tmp_path):
+    (tmp_path / "world.json").write_text("{}")
+    with pytest.raises(FileExistsError):
+        survey("examples/little-library.jsonl", tmp_path)
