@@ -1,0 +1,161 @@
+#!/usr/bin/env bash
+# Paint one 512 x 512 picture with FLUX.2 on a Jetson Orin.
+set -euo pipefail
+umask 077
+here=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+models=$(realpath -m -- "${IMAGEGEN_MODELS:-$here/models}")
+image=lorelands/jetson-imagegen:flux2-klein-4b
+container=lorelands-imagegen
+diffusion=flux-2-klein-4b-Q4_0.gguf
+encoder=Qwen3-4B-Q4_K_M.gguf
+vae=flux2-klein-vae.safetensors
+
+usage() {
+    cat <<'EOF'
+Usage: imagegen generate --out FILE [options] 'prompt'
+
+  --out FILE       Save the PNG here; the log goes to FILE.log
+  --seed N         Seed, 0 or higher (default 42)
+  --ref FILE       Reference image; repeat for more than one
+  --init FILE      Start from this image and repaint it
+  --strength X     How much of --init to repaint, 0 to 1 (default 0.75)
+  --mask FILE      With --init: white is repainted, black is kept
+
+Set IMAGEGEN_MODELS to use weights from another folder.
+EOF
+}
+
+fail() {
+    echo "imagegen: $1" >&2
+    exit "${2:-1}"
+}
+
+case "${1:-}" in
+    -h|--help|'') usage; exit 0 ;;
+    generate) shift ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+seed=42 strength='' init='' mask='' out=''
+refs=()
+while [[ "${1:-}" == --* ]]; do
+    if [[ "$1" == -- ]]; then
+        shift
+        break
+    fi
+    [[ $# -ge 2 && -n "$2" ]] || fail "$1 needs a value" 2
+    case "$1" in
+        --seed) seed=$2 ;;
+        --strength) strength=$2 ;;
+        --init) init=$(realpath -e -- "$2") ;;
+        --mask) mask=$(realpath -e -- "$2") ;;
+        --ref) refs+=("$(realpath -e -- "$2")") ;;
+        --out) out=$(realpath -m -- "$2") ;;
+        *) fail "unknown option $1" 2 ;;
+    esac
+    shift 2
+done
+[[ $# == 1 && -n "$1" ]] || fail 'give exactly one prompt, in quotes' 2
+prompt=$1
+[[ -n "$out" ]] || fail '--out is required' 2
+[[ "$seed" =~ ^[0-9]+$ ]] || fail '--seed must be a whole number, 0 or higher' 2
+[[ -z "$strength" || "$strength" =~ ^(0|1|1\.0+|0?\.[0-9]+)$ ]] || fail '--strength must be between 0 and 1' 2
+[[ -n "$init" || ( -z "$mask" && -z "$strength" ) ]] || fail '--mask and --strength need --init' 2
+
+((EUID != 0)) || fail 'run this as your regular user, not root'
+[[ -e /dev/nvmap ]] || fail 'this tool only runs on a Jetson'
+for weight in "$diffusion" "$encoder" "$vae"; do
+    [[ -r "$models/$weight" ]] || fail "missing $models/$weight; run $here/fetch-models"
+done
+docker image inspect "$image" >/dev/null 2>&1 || fail "missing Docker image; run: docker build -t $image $here"
+
+# Locking the weights makes every tool that shares them take turns on the GPU.
+exec 9<"$models/$diffusion"
+flock -n 9 || fail 'another render is using these weights'
+! docker inspect --type container "$container" >/dev/null 2>&1 || fail "container $container already exists"
+
+# The Jetson's GPU shares RAM with Linux, but its allocator cannot evict cached files,
+# so a render fails when file cache fills memory. Drop the weight files' pages, then
+# claim most of the available memory for a moment so Linux evicts other files too.
+free_cache() {
+    python3 - "$models/$diffusion" "$models/$encoder" "$models/$vae" <<'PY'
+import mmap
+import os
+import sys
+
+for path in sys.argv[1:]:
+    with open(path, "rb") as weights:
+        os.posix_fadvise(weights.fileno(), 0, 0, os.POSIX_FADV_DONTNEED)
+
+
+def available():
+    with open("/proc/meminfo") as lines:
+        return next(int(line.split()[1]) * 1024 for line in lines if line.startswith("MemAvailable:"))
+
+
+# If memory runs short, the kernel should end this helper and nothing else.
+with open("/proc/self/oom_score_adj", "w") as score:
+    score.write("1000")
+step = 64 << 20
+held = []
+while available() > 700 << 20:
+    block = mmap.mmap(-1, step)
+    for offset in range(0, step, mmap.PAGESIZE):
+        block[offset] = 1
+    held.append(block)
+PY
+}
+
+mkdir -p -- "$(dirname -- "$out")"
+work=$(mktemp -d -- "$out.XXXXXXXX")
+finish() {
+    local result=$?
+    trap - EXIT
+    trap '' INT TERM
+    docker stop -t 5 "$container" >/dev/null 2>&1 || true
+    rm -f -- "$work/image.png"
+    rmdir -- "$work"
+    exit "$result"
+}
+trap finish EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# Input images are mounted one by one, read-only, under fixed names.
+mounts=()
+options=(--seed "$seed")
+add_image() {
+    mounts+=(--mount "type=bind,src=$2,dst=/input/$3,readonly")
+    options+=("$1" "/input/$3")
+}
+[[ -z "$init" ]] || add_image --init-img "$init" init.png
+[[ -z "$mask" ]] || add_image --mask "$mask" mask.png
+[[ -z "$strength" ]] || options+=(--strength "$strength")
+for i in "${!refs[@]}"; do
+    add_image --ref-image "${refs[$i]}" "ref$i.png"
+done
+
+free_cache || echo 'imagegen: could not free cached memory; trying anyway' >&2
+
+# The 2 GB cap makes Linux recycle the weight files' cached pages during the render.
+# On an 8 GB Orin Nano, 2g to 3g work with a reference image and 1200m is too small.
+docker run --rm --name "$container" --runtime nvidia --init --network none \
+    --user "$(id -u):$(id -g)" --group-add "$(stat -c %g /dev/nvmap)" \
+    --group-add "$(stat -c %g /dev/dri/renderD128)" \
+    --cap-drop ALL --security-opt no-new-privileges --read-only \
+    --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
+    --memory 2g --memory-swap 6g --cpus 4 --pids-limit 128 \
+    --env NVIDIA_VISIBLE_DEVICES=all --env GGML_CUDA_ENABLE_UNIFIED_MEMORY=1 \
+    --env GGML_CUDA_NO_PINNED=1 \
+    --mount "type=bind,src=$models,dst=/models,readonly" \
+    --mount "type=bind,src=$work,dst=/output" \
+    "${mounts[@]}" \
+    "$image" --diffusion-model "/models/$diffusion" --llm "/models/$encoder" \
+    --vae "/models/$vae" --backend cuda0 --params-backend disk --mmap \
+    --max-vram 1.5 --max-ram 0.75 --disable-prefetch --attn-type off,diffusion=flash \
+    --vae-tiling --vae-tile-size 128 --cfg-scale 1 --steps 4 --sampling-method euler \
+    --width 512 --height 512 --threads 4 "${options[@]}" \
+    --prompt "$prompt" --output /output/image.png >"$out.log" 2>&1 || fail "render failed; see $out.log"
+[[ -s "$work/image.png" ]] || fail "the renderer produced no PNG; see $out.log"
+mv -f -- "$work/image.png" "$out"
+echo "Saved $out"

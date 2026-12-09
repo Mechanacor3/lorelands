@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Download the three model files (about 5 GB) and check them.
+set -euo pipefail
+umask 077
+models=${IMAGEGEN_MODELS:-$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")/models}
+mkdir -p -- "$models"
+cd -- "$models"
+exec 9>.fetch.lock
+flock 9
+
+fetch() {
+    local source="$1" hash="$2" file="${3:-${1##*/}}"
+    if sha256sum --status -c <<<"$hash  $file" 2>/dev/null; then
+        return
+    fi
+    if sha256sum --status -c <<<"$hash  $file.part" 2>/dev/null; then
+        mv -f -- "$file.part" "$file"
+        return
+    fi
+
+    curl --fail --show-error --location --retry 3 --connect-timeout 15 \
+        --continue-at - --output "$file.part" "https://huggingface.co/$source?download=true"
+    if ! sha256sum -c <<<"$hash  $file.part"; then
+        rm -f -- "$file.part"
+        return 1
+    fi
+    mv -f -- "$file.part" "$file"
+}
+
+fetch leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q4_0.gguf \
+    d1023499ef3f2f82ff7c50e6778495195c1b6cc34835741778868428111f9ff4
+fetch Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf \
+    7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+fetch black-forest-labs/FLUX.2-klein-4B/resolve/e7b7dc27f91deacad38e78976d1f2b499d76a294/vae/diffusion_pytorch_model.safetensors \
+    ca70d2202afe6415bdbcb8793ba8cd99fd159cfe6192381504d6c4d3036e0f04 flux2-klein-vae.safetensors

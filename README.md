@@ -60,7 +60,7 @@ Distances on the map are suggestive, not measurements. Tiny changes to the input
 | `LORELANDS_EMBED_MODEL` | `bge-small-en-v1.5` | Model name sent to it |
 | `LORELANDS_IMAGEGEN` | `imagegen` | Image command, used only by the bake-off so far |
 
-The image command is called as `imagegen generate --seed N --out FILE [--ref FILE]... [--init FILE --strength X [--mask FILE]] PROMPT` and must write a 512×512 PNG.
+On a Jetson Orin, [utils/jetson](utils/jetson/README.md) provides a ready-made image command. Any other works if it is called as `imagegen generate --seed N --out FILE [--ref FILE]... [--init FILE --strength X [--mask FILE]] PROMPT` and writes a 512×512 PNG.
 
 ## Development
 
@@ -69,3 +69,7 @@ uv run pytest
 ```
 
 The tests need no GPU and no servers.
+
+## License
+
+[Apache-2.0](LICENSE). Models are downloaded separately and have their own licenses.
