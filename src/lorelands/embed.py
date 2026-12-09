@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -10,7 +11,7 @@ import numpy as np
 
 URL = os.environ.get("LORELANDS_EMBED_URL", "http://127.0.0.1:8091")
 MODEL = os.environ.get("LORELANDS_EMBED_MODEL", "bge-small-en-v1.5")
-MAX_WORDS = 300  # keeps ordinary English under the model's 512-token limit
+MAX_WORDS = 300  # fits the model's 512-token limit for ordinary English
 
 
 def embed(texts, cache_dir):
@@ -35,8 +36,15 @@ def _request(text):
         json.dumps({"model": MODEL, "input": text}).encode(),
         {"Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(request, timeout=120) as response:
-        vector = np.array(json.load(response)["data"][0]["embedding"], np.float32)
+    try:
+        with urllib.request.urlopen(request, timeout=120) as response:
+            vector = np.array(json.load(response)["data"][0]["embedding"], np.float32)
+    except urllib.error.HTTPError as error:
+        words = text.split()
+        if error.code not in (400, 413, 500) or len(words) < 60:
+            raise
+        # Names in other scripts use more tokens per word. Shorten until it fits.
+        return _request(" ".join(words[: len(words) * 3 // 4]))
     if not np.isfinite(vector).all() or not vector.any():
         raise RuntimeError("the embedding server returned an invalid vector")
     return vector / np.linalg.norm(vector)

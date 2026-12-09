@@ -2,6 +2,7 @@
 
 import numpy as np
 from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter
 
 TILE = 512
 
@@ -28,6 +29,21 @@ def parent_quadrant(parent, x, y):
     return crop(parent, (left, top, left + 0.5, top + 0.5))
 
 
+def match_colour(image, parent, hue_reach=24, light_reach=48, trust=None):
+    """Keep a painting's detail but take its broad colours and brightness from its parent.
+
+    `trust` weighs the parent's pixels, so that some parts of it, such as finished
+    neighbours, count for more than others.
+    """
+    new, old = (np.asarray(i.convert("YCbCr"), float) for i in (image, parent))
+    trust = np.ones(new.shape[:2]) if trust is None else np.asarray(trust, float)
+    matched = new.copy()
+    for channel, reach in enumerate((light_reach, hue_reach, hue_reach)):
+        spread = gaussian_filter(trust, reach, mode="nearest")
+        matched[..., channel] += gaussian_filter(trust * (old[..., channel] - new[..., channel]), reach, mode="nearest") / spread
+    return Image.fromarray(np.clip(matched, 0, 255).astype(np.uint8), "YCbCr").convert("RGB")
+
+
 def terrain(elevation, weights, colours):
     """Colour the land by region and height, and the sea by depth."""
     land = np.tensordot(weights, np.asarray(colours, np.float32), axes=(0, 0))
@@ -50,7 +66,7 @@ def regions(elevation, weights, colours):
     return _image(np.where(elevation[..., None] > 0, flat, np.array([30, 80, 160])))
 
 
-def labelled(image, xy, docs, places, place_names):
+def labelled(image, xy, places, place_names):
     """Mark each document and name each place, for people rather than the painter."""
     image = image.resize((1536, 1536), Image.Resampling.LANCZOS)
     draw = ImageDraw.Draw(image)

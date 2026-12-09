@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import corpus, embed, geography, maps, topics
+from . import corpus, embed, geography, maps, names, topics
 
 
 def survey(corpus_path, world, regions=7, places=None, seed=7):
@@ -18,7 +18,7 @@ def survey(corpus_path, world, regions=7, places=None, seed=7):
 
     cache = world / "cache" / "embeddings"
     vectors = embed.embed([f"{doc['title']}. {doc['text']}" for doc in docs], cache)
-    looks = embed.embed([look[3] for look in topics.LOOKS], cache)
+    looks = embed.embed([look[4] for look in topics.LOOKS], cache)
 
     xy = geography.place(vectors, seed)
     height = geography.elevation(xy, seed)
@@ -31,14 +31,21 @@ def survey(corpus_path, world, regions=7, places=None, seed=7):
     legend = [
         {
             "region": r,
+            "name": " ".join(region_words[r][:2]).title(),
             "keywords": region_words[r],
             "look": name,
             "colour": colour,
+            "colour_name": colour_name,
             "scenery": scenery,
             "documents": int((region == r).sum()),
         }
-        for r, (name, colour, scenery, _) in enumerate(chosen)
+        for r, (name, colour, colour_name, scenery, _) in enumerate(chosen)
     ]
+    place_names = [" ".join(words).title() for words in place_words]
+    if names.URL:
+        titles = np.array([doc["title"] for doc in docs])
+        names.name_regions(legend, [list(titles[region == r]) for r in range(len(legend))])
+        place_names = names.name_places([list(titles[place == p]) for p in range(len(place_names))], [entry["name"] for entry in legend])
     located = [
         {**doc, "x": round(float(x), 6), "y": round(float(y), 6), "region": int(r), "place": int(p)}
         for doc, (x, y), r, p in zip(docs, xy, region, place)
@@ -49,7 +56,7 @@ def survey(corpus_path, world, regions=7, places=None, seed=7):
     world.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(world / "fields.npz", elevation=height, weights=weights)
     _write(world / "legend.json", legend)
-    _write(world / "places.json", [" ".join(words) for words in place_words])
+    _write(world / "places.json", place_names)
     _write(world / "documents.json", located)
     _write(world / "world.json", {"id": identity.hexdigest()[:12], "documents": len(docs), **settings})
 
@@ -60,8 +67,7 @@ def survey(corpus_path, world, regions=7, places=None, seed=7):
     terrain.save(folder / "terrain.png")
     maps.relief(height).save(folder / "relief.png")
     maps.regions(height, weights, colours).save(folder / "regions.png")
-    names = [" ".join(words) for words in place_words]
-    maps.labelled(terrain, xy, docs, place, names).save(folder / "labelled.png")
+    maps.labelled(terrain, xy, place, place_names).save(folder / "labelled.png")
 
     cells = np.minimum((xy * geography.GRID).astype(int), geography.GRID - 1)
     ashore = float((height[cells[:, 1], cells[:, 0]] > 0).mean())

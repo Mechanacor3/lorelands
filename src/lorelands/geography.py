@@ -5,13 +5,14 @@ one world-wide grid, so a coastline is the same at every zoom level.
 """
 
 import numpy as np
-from scipy.ndimage import gaussian_filter, zoom
+from scipy.ndimage import gaussian_filter, map_coordinates, zoom
 
 GRID = 1024
 MARGIN = 0.16  # open sea around the outermost documents
-SPREAD = 0.032  # how far one document's land reaches, in world units
+SPREAD = 0.024  # how far one document's land reaches, in world units
 LAND = 0.35  # share of the world above water, at most
-ROUGHNESS = 0.35  # how much the coast wanders; 0 gives smooth blobs
+ROUGHNESS = 0.35  # how much heights vary between documents
+WANDER = 0.025  # how far bays and headlands push the coast, in world units; 0 gives smooth blobs
 
 
 def place(vectors, seed):
@@ -48,6 +49,10 @@ def splat(xy, weights=None, spread=SPREAD, grid=GRID):
 def elevation(xy, seed, grid=GRID):
     """Return height from -1 (deep sea) to 1 (highest peak), with the shore at 0."""
     density = splat(xy, grid=grid)
+    if WANDER:
+        rows, columns = np.mgrid[:grid, :grid]
+        shifts = [WANDER * grid * _noise(seed + offset, grid) for offset in (1, 2)]
+        density = map_coordinates(density, [rows + shifts[0], columns + shifts[1]], order=1, mode="constant")
     density = density * np.exp(ROUGHNESS * _noise(seed, grid))
     # Tightly bunched documents cannot fill the whole land share; the rest stays sea.
     shore = max(np.quantile(density, 1 - LAND), density.max() * 1e-4)

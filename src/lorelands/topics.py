@@ -3,29 +3,43 @@
 import numpy as np
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.optimize import linear_sum_assignment
+from sklearn.cluster import MiniBatchKMeans
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer
 
 from .geography import GRID, SPREAD, splat
 
-# Each look has a map colour, a description for the painter, and the kind of subject it suits.
+# Each look has a colour for the map, that colour's name and scenery for the painter,
+# and the kind of subject it suits.
 LOOKS = [
-    ("greenwood", (88, 142, 72), "deep green forests, rivers and wildflower meadows", "living nature, plants, animals and ecosystems"),
-    ("pattern gardens", (214, 208, 104), "pale gold geometric fields, hedge mazes and patterned stonework", "mathematics, geometry, numbers and proofs"),
-    ("old ruins", (200, 152, 84), "ochre hills, weathered ruins and old stone roads", "history, empires, kings and ancient civilisations"),
-    ("painted gardens", (186, 112, 178), "purple and pink flower gardens with ornate theatres", "art, painting, music, dance and poetry"),
-    ("clockwork country", (128, 146, 160), "blue-grey stone terraces with canals, windmills and workshops", "machines, computers, engineering and technology"),
-    ("observatory highlands", (92, 84, 150), "indigo crystal highlands with domed observatories", "stars, planets, space and physics"),
-    ("orchard farmland", (222, 122, 78), "terracotta orchards, small farms and market villages", "food, cooking, baking and ingredients"),
-    ("temple hills", (236, 222, 196), "cream limestone hills with temples and winding paths", "philosophy, religion, law and society"),
+    ("greenwood", (88, 142, 72), "green", "deep green forests, rivers and wildflower meadows", "living nature, plants, animals and ecosystems"),
+    ("pattern gardens", (214, 208, 104), "yellow", "pale gold geometric fields, hedge mazes and patterned stonework", "mathematics, geometry, numbers and proofs"),
+    ("old ruins", (200, 152, 84), "ochre", "ochre hills, weathered ruins and old stone roads", "history, empires, kings and ancient civilisations"),
+    ("painted gardens", (186, 112, 178), "purple-pink", "purple and pink flower gardens with ornate theatres", "art, painting, music, dance and poetry"),
+    ("clockwork country", (128, 146, 160), "grey", "blue-grey stone terraces with canals, windmills and workshops", "machines, computers, engineering and technology"),
+    ("observatory highlands", (92, 84, 150), "indigo", "indigo crystal highlands with domed observatories", "stars, planets, space and physics"),
+    ("orchard farmland", (222, 122, 78), "orange", "terracotta orchards, small farms and market villages", "food, cooking, baking and ingredients"),
+    ("temple hills", (236, 222, 196), "cream", "cream limestone hills with temples and winding paths", "philosophy, religion, law and society"),
 ]
+
+
+TREE_LIMIT = 5000
 
 
 def group(vectors, regions, places):
     """Cut one merge tree twice, so every place sits inside exactly one region."""
+    crowd = np.arange(len(vectors))
+    if len(vectors) > TREE_LIMIT:
+        # The tree needs memory for every pair, so let it merge small crowds, not documents.
+        crowds = MiniBatchKMeans(TREE_LIMIT // 2, random_state=0, n_init=1, batch_size=4096).fit(vectors)
+        crowd, vectors = crowds.labels_, crowds.cluster_centers_
     tree = linkage(vectors, method="ward")
-    region = fcluster(tree, min(regions, len(LOOKS)), "maxclust") - 1
-    place = fcluster(tree, places, "maxclust") - 1
+    region, place = (_number(fcluster(tree, count, "maxclust")[crowd]) for count in (min(regions, len(LOOKS)), places))
     return region, place
+
+
+def _number(labels):
+    """Renumber from 0 without gaps."""
+    return np.unique(labels, return_inverse=True)[1]
 
 
 def keywords(docs, labels, count=4):

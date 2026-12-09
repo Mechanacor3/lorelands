@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run a small chat model on this machine only, for naming regions and places.
+# It reuses the Qwen3 weights that the image tool reads prompts with. Ctrl-C stops it.
+# It runs on the processor, because on an 8 GB board the GPU rarely has 2.5 GB to spare.
+set -euo pipefail
+here=$(dirname -- "$(realpath -- "${BASH_SOURCE[0]}")")
+models=$(realpath -- "${IMAGEGEN_MODELS:-$here/models}")
+exec docker run --rm --name lorelands-text --runtime nvidia --init --network host \
+    --user "$(id -u):$(id -g)" --env HOME=/tmp --cap-drop ALL --security-opt no-new-privileges \
+    --mount "type=bind,src=$models,dst=/models,readonly" \
+    ghcr.io/nvidia-ai-iot/llama_cpp@sha256:de16bf712e9614ae5fe6e7230c3807cbe6aba94a949a3aaf2294c2aee1b9ccd1 \
+    llama-server -m /models/Qwen3-4B-Q4_K_M.gguf --host 127.0.0.1 --port "${1:-8092}" \
+    --device none -c 2048 --parallel 1 --jinja

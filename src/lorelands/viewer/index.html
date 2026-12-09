@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lorelands</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+<div id="map"></div>
+
+<header class="card" id="title">
+  <label for="world">Lorelands</label>
+  <select id="world" aria-label="World"></select>
+  <input id="search" type="search" placeholder="Find a document" aria-label="Find a document" list="titles" autocomplete="off">
+  <datalist id="titles"></datalist>
+  <p id="status" role="status"></p>
+</header>
+
+<aside class="card" id="panel" hidden>
+  <button id="close" aria-label="Close">×</button>
+  <div id="detail"></div>
+</aside>
+
+<details class="card" id="legend">
+  <summary>Legend</summary>
+  <ul id="regions"></ul>
+  <label><input type="checkbox" id="names" checked> Names</label>
+  <label><input type="checkbox" id="survey"> Show the plain survey map</label>
+</details>
+
+<script src="leaflet.js"></script>
+<script src="viewer.js"></script>
+</body>
+</html>

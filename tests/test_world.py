@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from lorelands import corpus, geography, maps, topics
+from lorelands import corpus, geography, maps, names, settle, topics
 from lorelands import paint as painter
 from lorelands.survey import survey
 
@@ -117,3 +117,48 @@ def test_survey_never_overwrites_a_world(tmp_path):
     (tmp_path / "world.json").write_text("{}")
     with pytest.raises(FileExistsError):
         survey("examples/little-library.jsonl", tmp_path)
+
+
+def test_freshest_name_avoids_worn_out_words_and_lookalikes():
+    used = ["Goblin Hollow", "Cheese Hollow", "Cheeseland"]
+    assert names.freshest(["Vampire Hollow", "Vampire Gate"], used) == "Vampire Gate"
+    assert names.freshest(["Cheeselands", "Brie Ridge"], used) == "Brie Ridge"
+    assert names.freshest(["First", "Second"], []) == "First"
+
+
+def test_scenery_keeps_its_region_colour(monkeypatch):
+    answer = {"names": ["Cheese Vale", "Bread Moor"], "land": "Crimson rolling hills", "buildings": "Barns", "landmark": "a Giant Wheel"}
+    monkeypatch.setattr(names, "_ask", lambda prompt, fields: answer)
+    legend = [{"colour_name": "indigo"}, {"colour_name": "cream"}]
+    names.name_regions(legend, [["Brie"], ["Naan"]])
+    assert [entry["name"] for entry in legend] == ["Cheese Vale", "Bread Moor"]
+    assert legend[0]["scenery"] == "indigo rolling hills, barns and a giant wheel"
+
+
+def test_scenery_is_cut_to_one_whole_thing():
+    assert names._tidy("wooden huts, stone watchtowers, and beehive h", 45) == "wooden huts"
+    assert names._tidy("giant tree with glowing sap and a long beehi", 44) == "giant tree with glowing sap and a long"
+    assert names._tidy("domed stone observatories", 45) == "domed stone observatories"
+
+
+def test_newcomers_fill_a_region_and_keep_their_neighbours():
+    room = np.zeros((200, 200), bool)
+    room[20:80, 100:190] = True
+    spots = settle.spread(room, 400)
+    assert len(spots) == 400
+    assert room[(spots[:, 1] * 200).astype(int), (spots[:, 0] * 200).astype(int)].all()
+
+    layout = np.random.default_rng(0).uniform(0, 1, (400, 2))
+    matched = settle.halve(layout, spots)
+    assert sorted(matched) == list(range(400))
+    xy = spots[matched]
+    near = np.argsort(np.linalg.norm(layout[:, None] - layout, axis=2), axis=1)[:, 1]
+    assert np.linalg.norm(xy - xy[near], axis=1).mean() < 0.25 * np.linalg.norm(xy[:, None] - xy, axis=2).mean()
+
+
+def test_large_collections_still_nest_places_in_regions(monkeypatch):
+    monkeypatch.setattr(topics, "TREE_LIMIT", 60)
+    vectors, _ = clusters(count=4, each=50)
+    region, place = topics.group(vectors, regions=4, places=10)
+    assert len(region) == 200 and len(set(region)) == 4
+    assert all(len(set(region[place == p])) == 1 for p in set(place))

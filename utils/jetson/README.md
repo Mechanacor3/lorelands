@@ -1,6 +1,6 @@
 # Image generation on a Jetson
 
-This tool paints one 512×512 picture with FLUX.2 klein 4B, fully offline, in a Docker container. Lorelands uses it as its image command. It is only for Jetson Orin boards. On other machines, use any command that accepts the options below.
+This tool paints one square picture, 512×512 unless asked, with FLUX.2 klein 4B, fully offline, in a Docker container. Lorelands uses it as its image command. It is only for Jetson Orin boards. On other machines, use any command that accepts the options below.
 
 Tested on an 8 GB Orin Nano with JetPack 6 (L4T R36.4.7), Docker and the NVIDIA container runtime.
 
@@ -31,9 +31,20 @@ utils/jetson/imagegen generate --out painted.png --ref map.png 'Repaint this map
 | `--ref FILE` | Show the model a reference image. Repeat for more. |
 | `--init FILE` | Start from this image and repaint it. `--strength` (0 to 1) sets how much. |
 | `--mask FILE` | With `--init`, repaint only the white areas. |
+| `--size N` | Paint N×N, a multiple of 64 from 256 to 768. Lorelands asks for 640. |
 | `--seed N` | Choose the seed. The default is 42. |
 
-Expect 50 to 60 seconds from a prompt alone and 60 to 75 with one reference. For keeping a layout, `--ref` works far better than `--init` or `--mask`. The [bake-off](../../docs/bakeoff.md) shows why.
+Expect 50 to 60 seconds from a prompt alone and 60 to 75 with one reference, and 80 to 95 at 640×640. For keeping a layout, `--ref` works far better than `--init` or `--mask`. The [bake-off](../../docs/bakeoff.md) shows why.
+
+## Name regions and places
+
+`utils/jetson/text-server` runs Qwen3-4B, which the image tool already downloaded, as a chat server on this machine only. Start it in a second terminal before a survey:
+
+```sh
+export LORELANDS_CHAT_URL=http://127.0.0.1:8092
+```
+
+It runs on the processor and takes about 5 minutes per world. Stop it before painting, because the two do not fit in 8 GB together.
 
 ## If it runs out of memory
 
