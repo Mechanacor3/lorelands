@@ -38,6 +38,12 @@ def main():
     command.add_argument("--port", type=int, default=8600)
     command.set_defaults(run=run_serve)
 
+    command = commands.add_parser("export", help="copy painted worlds and the viewer into a folder for any static web host")
+    command.add_argument("worlds", nargs="+", metavar="world", help="painted world folders; the first opens the site")
+    command.add_argument("--out", required=True, help="new folder for the site")
+    command.add_argument("--depth", type=int, help="finest level to include (default: all that are painted)")
+    command.set_defaults(run=run_export)
+
     args = parser.parse_args()
     try:
         args.run(args)
@@ -107,3 +113,10 @@ def run_serve(args):
     shown = "this computer's name or address" if args.host in ("::", "0.0.0.0") else args.host
     print(f"Serving {args.folder} on port {args.port} at {shown}", flush=True)
     server.serve_forever()
+
+
+def run_export(args):
+    from .export import export
+
+    kept, tiles, size = export(args.worlds, args.out, args.depth)
+    print(f"{', '.join(kept)}: {tiles:,} tiles, {size / 1e6:.0f} MB in {args.out}")

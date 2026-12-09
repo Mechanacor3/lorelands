@@ -43,6 +43,7 @@ html, body { margin: 0; height: 100%; font: 16px/1.45 var(--serif); color: var(-
 #legend i { width: 18px; height: 18px; border-radius: 3px; border: 1px solid rgb(0 0 0 / 25%); }
 #legend small { display: block; color: var(--faded); }
 #legend label { display: block; font-size: 15px; padding: 2px 0; }
+#legend .about { font-size: 13px; color: var(--faded); margin: 8px 0 0; }
 
 .name { white-space: nowrap; pointer-events: none !important; }
 .name span {

@@ -14,7 +14,7 @@ Everything runs on your own machine. No text or images leave it.
 |---|---|---|
 | 1. Survey | `lorelands survey` | Documents become a map, a legend and named places. No artwork. |
 | 2. Paint | `lorelands paint` | An image model paints the whole world, then closer and closer tiles. |
-| 3. Explore | `lorelands serve` | A browser map where you zoom, search and click through to the documents. |
+| 3. Explore | `lorelands serve` | A browser map where you zoom, search and click through to the documents. `lorelands export` makes a copy for any static web host. |
 
 ## 1. Survey
 
@@ -97,6 +97,14 @@ uv run lorelands serve
 Open <http://localhost:8600>. Tiles that are not painted yet are filled in from coarser ones, and new ones appear while you watch. Browsers keep finished tiles, so going back to a place is instant.
 
 To let other computers on your network in, add `--host ::`. There is no password, and anyone who can reach the port can read every document in the folder.
+
+To put worlds on the web, export them to a folder that any static host can serve, such as GitHub Pages:
+
+```sh
+uv run lorelands export worlds/kitchen worlds/bestiary --out site --depth 4
+```
+
+The first world opens the site. `--depth` leaves out finer tiles to keep the site small; the map fills in from coarser ones where tiles are missing. Only the viewer, the maps and the documents' titles, text and links are copied, so check that you may publish the documents' text.
 
 ## Settings
 

@@ -17,6 +17,7 @@ from lorelands import atlas as atlas_module
 from lorelands import maps
 from lorelands import paint as painter
 from lorelands.atlas import Atlas
+from lorelands.export import export
 from lorelands.serve import make_server
 
 
@@ -208,3 +209,21 @@ def test_map_server_serves_only_the_map_and_caches_tiles(world):
             get(path)
         assert refused.value.code == 404
     server.shutdown()
+
+
+def test_export_makes_a_static_site_cut_to_a_depth(world, tmp_path):
+    folder, _ = world
+    atlas = Atlas(folder)
+    for depth in range(2):
+        for tile in atlas.tiles(depth):
+            atlas.finish(*tile)
+    kept, tiles, _ = export([folder], tmp_path / "site", depth=0)
+    site = tmp_path / "site"
+    assert kept == ["isle"] and tiles == 1
+    assert json.loads((site / "worlds.json").read_text()) == [{"name": "isle", "tiles": 1, "documents": 1}]
+    assert list(json.loads((site / "worlds/isle/tiles/index.json").read_text())) == ["0/0/0"]
+    assert not (site / "worlds/isle/tiles/1").exists()
+    assert (site / "index.html").exists() and (site / "worlds/isle/settlements.json").read_text() == "{}"
+    assert not (site / "worlds/isle/paintings").exists() and not (site / "worlds/isle/fields.npz").exists()
+    with pytest.raises(ValueError, match="not empty"):
+        export([folder], site)
