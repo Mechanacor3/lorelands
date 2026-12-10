@@ -8,6 +8,8 @@ Lorelands turns a pile of documents into an illustrated world you can explore. D
 
 Everything runs on your own machine. No text or images leave it.
 
+**[Try the demo](https://mechanacor3.github.io/lorelands-demo/)**: five example worlds, painted on an 8 GB Jetson.
+
 ## How a world is made
 
 | Phase | Command | What happens |
@@ -105,6 +107,8 @@ uv run lorelands export worlds/kitchen worlds/bestiary --out site --depth 4
 ```
 
 The first world opens the site. `--depth` leaves out finer tiles to keep the site small; the map fills in from coarser ones where tiles are missing. Only the viewer, the maps and the documents' titles, text and links are copied, so check that you may publish the documents' text.
+
+`utils/publish-demo` does this and pushes the result to a Pages repository as a single commit, which is how [the demo](https://mechanacor3.github.io/lorelands-demo/) is published (its README is `examples/demo-README.md`).
 
 ## Settings
 

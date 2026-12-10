@@ -1,0 +1,24 @@
+#!/bin/sh
+# Publish painted worlds as a static demo site, such as a GitHub Pages repository.
+#
+#   utils/publish-demo REMOTE README WORLD...
+#
+# Exports the worlds (the first one opens the site), adds README as the site repository's
+# README.md, and replaces REMOTE's main branch with a single commit, so old pictures never
+# pile up in its history. Turn on Pages for the repository once (Settings > Pages > main, /).
+# If PUBLISH_CHECK names a command, such as a secret scanner, it runs in the site's folder first.
+set -eu
+[ $# -ge 3 ] || { sed -n 2,9p "$0" | cut -c3-; exit 2; }
+remote=$1 readme=$2
+shift 2
+name=$(git config user.name) email=$(git config user.email)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+lorelands export "$@" --out "$work/site"
+cp "$readme" "$work/site/README.md"
+cd "$work/site"
+git init -q -b main
+git add -A
+git -c user.name="$name" -c user.email="$email" commit -q -m "Demo worlds"
+[ -z "${PUBLISH_CHECK:-}" ] || $PUBLISH_CHECK .
+git push --force "$remote" main
