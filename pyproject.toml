@@ -1,6 +1,6 @@
 [project]
 name = "lorelands"
-version = "0.0.1"
+version = "0.1.0"
 description = "Turn a pile of documents into an illustrated world you can explore."
 readme = "README.md"
 license = "Apache-2.0"
