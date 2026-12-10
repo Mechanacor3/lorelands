@@ -45,6 +45,7 @@ async function draw(canvas) {
       const context = canvas.getContext("2d");
       context.imageSmoothingQuality = "high";
       context.drawImage(image, (x % 2 ** up) * size, (y % 2 ** up) * size, size, size, 0, 0, TILE, TILE);
+      fade(context, z, x, y, shown.sea);
       canvas.version = key + version;
       return;
     } catch { /* try the next one up */ }
@@ -82,6 +83,7 @@ async function open(name, view) {
   }
   Object.values(layers).forEach((layer) => layer.remove());
   world = { name, legend, documents, index };
+  await backdrop(world).catch(() => {});
   $("world").value = name;
   document.title = `${pretty(name)} · Lorelands`;
   hidePanel();
@@ -102,7 +104,6 @@ async function open(name, view) {
   if (view) map.setView([view.y, view.x], view.z, { animate: false });
   else map.fitBounds([[0.06, 0.06], [0.94, 0.94]], { animate: false });
   show();
-  backdrop();
 }
 
 const pretty = (name) => name.replace(/-/g, " ").replace(/^\w/, (c) => c.toUpperCase());
@@ -201,15 +202,43 @@ function scatter(zoom, names) {
   for (const [key, [doc, titled]] of wanted) layers.documents.addLayer(Object.assign(marker(doc, titled), { key }));
 }
 
-// Continue the sea past the edge of the world.
-async function backdrop() {
-  const version = world.index["0/0/0"];
+// Continue the sea past the edge of the world: find its colour a little way in from the pale rim,
+// then fade the painting's outer edge into it, so the painting has no visible border.
+const FADE = 0.09; // of the world's width
+
+async function backdrop(shown) {
+  const version = shown.index["0/0/0"];
   if (!version) return;
-  const image = await picture(`worlds/${world.name}/tiles/0/0/0.webp?v=${version}`);
-  const canvas = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
-  const context = canvas.getContext("2d");
-  context.drawImage(image, 0, 0, 512, 6, 0, 0, 1, 1);
-  $("map").style.background = `rgb(${context.getImageData(0, 0, 1, 1).data.slice(0, 3).join(",")})`;
+  const image = await picture(`worlds/${shown.name}/tiles/0/0/0.webp?v=${version}`);
+  const canvas = Object.assign(document.createElement("canvas"), { width: TILE, height: TILE });
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  context.drawImage(image, 0, 0, TILE, TILE);
+  const bands = [[16, 16, TILE - 32, 24], [16, TILE - 40, TILE - 32, 24], [16, 40, 24, TILE - 80], [TILE - 40, 40, 24, TILE - 80]];
+  const channels = [[], [], []];
+  for (const band of bands) {
+    const data = context.getImageData(...band).data;
+    for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) channels[c].push(data[i + c]);
+  }
+  shown.sea = channels.map((values) => median(values)).join(",");
+  if (shown === world) {
+    $("map").style.background = `rgb(${shown.sea})`;
+    document.querySelectorAll("canvas.leaflet-tile").forEach((tile) => { tile.version = null; draw(tile); });
+  }
+}
+
+function fade(context, z, x, y, sea) {
+  if (!sea) return;
+  const scale = TILE * 2 ** z; // pixels per world width at this level
+  const width = FADE * scale;
+  const edges = [[-x * TILE, 1, true], [(2 ** z - x) * TILE, -1, true], [-y * TILE, 1, false], [(2 ** z - y) * TILE, -1, false]];
+  for (const [edge, inward, across] of edges) {
+    const far = edge + inward * width;
+    if (Math.max(edge, far) < 0 || Math.min(edge, far) > TILE) continue;
+    const gradient = across ? context.createLinearGradient(edge, 0, far, 0) : context.createLinearGradient(0, edge, 0, far);
+    for (const [at, alpha] of [[0, 1], [0.3, 0.75], [0.6, 0.3], [1, 0]]) gradient.addColorStop(at, `rgba(${sea},${alpha})`);
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, TILE, TILE);
+  }
 }
 
 function showDocument(doc) {
@@ -290,7 +319,7 @@ setInterval(async () => {
   if (!index || shown !== world || Object.keys(index).length === Object.keys(shown.index).length) return;
   const first = !Object.keys(shown.index).length;
   shown.index = index;
-  if (first) $("survey").checked = false;
+  if (first) { $("survey").checked = false; backdrop(shown).catch(() => {}); }
   limits();
   show();
   document.querySelectorAll("canvas.leaflet-tile").forEach(draw);
